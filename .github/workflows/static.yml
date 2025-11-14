@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boda de Francisco y Alexandru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral & Resort (Stone, Emerald, Blue) -->
+    <!-- Application Structure Plan: Se ha diseñado una aplicación de una sola página con un flujo narrativo descendente. Comienza con una bienvenida (Héroe), seguida de la primera decisión del invitado (Comparación de Hoteles). El núcleo es la "Calculadora Interactiva de Estancia", que permite a los invitados ver los costos dinámicamente, abordando su principal preocupación. A continuación, la sección "Por Qué Reservar Aquí" explica el requisito del "Pase de Día" de $80 USD, creando un incentivo claro. Finalmente, se presenta el "Programa de Actividades" y un "Formulario de Confirmación" para guiar al invitado a la acción. Esta estructura fue elegida para guiar al usuario desde la información general hasta el costo específico y la acción final (confirmación). -->
+    <!-- Visualization & Content Choices: 1. Datos de Hoteles (Dreams vs Secrets): Se presentan en tarjetas HTML/Tailwind comparativas (Familiar vs. Solo Adultos) para una decisión rápida. 2. Datos de Tarifas (de PDF LRM0102876): En lugar de tablas estáticas, se han volcado a un objeto JS 'roomRates'. Se utiliza una 'Calculadora Interactiva' (JS vainilla) que actualiza dinámicamente el costo total basándose en las selecciones del usuario (hotel, habitación, noches, adultos, niños). Esto responde directamente a la principal pregunta del invitado ("¿Cuánto me costará?"). 3. Reglas de Negocio (del Contrato de Boda): La regla del "Pase de Día de $80" se presenta como un bloque de texto destacado (HTML/Tailwind) para persuadir al invitado de que reserve en el hotel. 4. Programa de Eventos (del Contrato de Boda y chat): Se muestra en una 'Línea de Tiempo' simple (HTML/CSS) para informar. 5. Formulario de Confirmación (del MD del usuario): Un formulario HTML estático con un botón 'mailto:' para enviar la respuesta a Francisco. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f6; 
+            color: #3d3a37;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        warm: {
+                            50: '#fcfbf9',
+                            100: '#f8f7f6',
+                            200: '#e7e5e1',
+                            300: '#d1cdc7',
+                            800: '#3d3a37',
+                            900: '#292725'
+                        },
+                        brand: {
+                            dreams: '#008C8D',
+                            secrets: '#3A5A9E' 
+                        }
+                    }
+                }
+            }
+        };
+    </style>
+</head>
+<body class="antialiased">
+
+    <main class="container mx-auto p-4 md:p-8 max-w-6xl space-y-12">
+
+        <!-- Sección de Bienvenida -->
+        <header class="text-center p-6 bg-white rounded-xl shadow-lg">
+            <h1 class="text-4xl md:text-5xl font-bold text-brand-secrets">Boda de Francisco y Alexandru</h1>
+            <p class="text-2xl text-warm-800 mt-2">¡Nos casamos!</p>
+            <p class="text-lg text-warm-800 mt-4">15 de Mayo, 2026 | La Romana, República Dominicana</p>
+            <p class="max-w-3xl mx-auto mt-4 text-base">
+                ¡Queridos familiares y amigos! Estamos muy emocionados de compartir este viaje con ustedes. Hemos creado esta página para ayudarlos a planificar su estancia. ¡Esperamos verlos allí!
+            </p>
+        </header>
+
+        <!-- Comparación de Hoteles -->
+        <section>
+            <h2 class="text-3xl font-bold text-center mb-6">Paso 1: Elige tu Hotel</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border-t-8 border-brand-dreams">
+                    <div class="p-6 md:p-8">
+                        <h3 class="text-3xl font-bold text-brand-dreams">Dreams La Romana</h3>
+                        <p class="text-lg font-semibold mt-1">Opción Familiar (Todo Incluido)</p>
+                        <p class="mt-4 text-warm-800">Perfecto para todos nuestros invitados, incluyendo familias con niños. Ofrece una experiencia de lujo todo incluido con actividades para todas las edades.</p>
+                        <ul class="mt-4 space-y-2 text-warm-800">
+                            <li class="flex items-center">
+                                <span class="text-brand-dreams mr-2">✓</span> Admite niños y adultos.
+                            </li>
+                            <li class="flex items-center">
+                                <span class="text-brand-dreams mr-2">✓</span> Múltiples restaurantes y piscinas.
+                            </li>
+                            <li class="flex items-center">
+                                <span class="text-brand-dreams mr-2">✓</span> Club de exploradores para niños.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border-t-8 border-brand-secrets">
+                    <div class="p-6 md:p-8">
+                        <h3 class="text-3xl font-bold text-brand-secrets">Secrets La Romana</h3>
+                        <p class="text-lg font-semibold mt-1">Opción Solo Adultos (Todo Incluido)</p>
+                        <p class="mt-4 text-warm-800">Para una escapada más tranquila y romántica. Este resort comparte ubicación con Dreams pero está reservado exclusivamente para mayores de 18 años.</p>
+                         <ul class="mt-4 space-y-2 text-warm-800">
+                            <li class="flex items-center">
+                                <span class="text-brand-secrets mr-2">✓</span> Exclusivo para mayores de 18 años.
+                            </li>
+                            <li class="flex items-center">
+                                <span class="text-brand-secrets mr-2">✓</span> Ambiente elegante y relajado.
+                            </li>
+                            <li class="flex items-center">
+                                <span class="text-brand-secrets mr-2">✓</span> Acceso completo a las instalaciones de Dreams.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculadora de Estancia -->
+        <section>
+            <h2 class="text-3xl font-bold text-center mb-6">Paso 2: Calcula tu Estancia</h2>
+            <p class="text-center max-w-3xl mx-auto mb-8">
+                Usa esta calculadora para ver el costo total de tu estancia basado en las tarifas de nuestro grupo (que ya incluyen el 5% de descuento).
+            </p>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 bg-white p-6 md:p-8 rounded-xl shadow-lg">
+                <form id="calculatorForm" class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="hotelSelect" class="block text-sm font-medium text-warm-800 mb-1">Hotel:</label>
+                        <select id="hotelSelect" class="w-full p-3 rounded-lg border border-warm-300 focus:ring-2 focus:ring-brand-dreams">
+                            <option value="dreams">Dreams La Romana (Familiar)</option>
+                            <option value="secrets">Secrets La Romana (Solo Adultos)</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="roomSelect" class="block text-sm font-medium text-warm-800 mb-1">Tipo de Habitación:</label>
+                        <select id="roomSelect" class="w-full p-3 rounded-lg border border-warm-300 focus:ring-2 focus:ring-brand-dreams"></select>
+                    </div>
+
+                    <div>
+                        <label for="nightsSelect" class="block text-sm font-medium text-warm-800 mb-1">Noches de Estancia:</label>
+                        <select id="nightsSelect" class="w-full p-3 rounded-lg border border-warm-300 focus:ring-2 focus:ring-brand-dreams">
+                            <option value="1">1 Noche</option>
+                            <option value="2">2 Noches</option>
+                            <option value="3" selected>3 Noches (14, 15 y 16)</option>
+                            <option value="4">4 Noches</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="adultsSelect" class="block text-sm font-medium text-warm-800 mb-1">Adultos:</label>
+                        <select id="adultsSelect" class="w-full p-3 rounded-lg border border-warm-300 focus:ring-2 focus:ring-brand-dreams">
+                            <option value="1">1 Adulto (Sencilla)</option>
+                            <option value="2" selected>2 Adultos (Doble)</option>
+                        </select>
+                    </div>
+
+                    <div id="childrenContainer">
+                        <label for="childrenSelect" class="block text-sm font-medium text-warm-800 mb-1">Niños (3-12 años):</label>
+                        <select id="childrenSelect" class="w-full p-3 rounded-lg border border-warm-300 focus:ring-2 focus:ring-brand-dreams">
+                            <option value="0" selected>0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                        </select>
+                    </div>
+                </form>
+
+                <div id="calculatorOutput" class="lg:col-span-1 bg-warm-50 border border-warm-200 p-6 rounded-lg flex flex-col justify-center items-center">
+                    <p class="text-lg font-medium text-warm-800">Costo Total Estimado (Todo Incluido):</p>
+                    <p id="totalPrice" class="text-5xl font-bold text-brand-dreams my-2">$0</p>
+                    <p id="pricePerNight" class="text-base text-warm-800">$0 por noche</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Por Qué Reservar Aquí -->
+        <section class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+            <h2 class="text-3xl font-bold text-center mb-6">El Requisito Más Importante</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
+                    <h3 class="text-xl font-bold text-red-800">El "Pase de Día" (Day Pass)</h3>
+                    <p class="mt-2 text-red-700">El hotel nos exige que **todos los asistentes a la boda sean huéspedes registrados**.</p>
+                    <p class="mt-2 text-red-700">Si un invitado decide alojarse en otro lugar (o reservar en una plataforma externa no afiliada al grupo), el hotel le cobrará un **Pase de Día obligatorio de $80 USD por persona** para poder ingresar a la ceremonia y recepción.</p>
+                </div>
+                <div class="bg-green-50 border-l-4 border-green-600 p-4 rounded-r-lg">
+                    <h3 class="text-xl font-bold text-green-800">Beneficios de Reservar en el Grupo</h3>
+                    <p class="mt-2 text-green-700">Reservando con nuestro grupo (incluso si es solo por la noche del 15 de mayo) te aseguras:</p>
+                    <ul class="list-disc list-inside mt-2 text-green-700">
+                        <li>Evitar el costo del "Pase de Día" de $80.</li>
+                        <li>Tarifa de grupo con 5% de descuento ya aplicada.</li>
+                        <li>Ayudarnos a cumplir con el contrato del hotel.</li>
+                        <li>Facilitar la logística de todas las actividades.</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="text-center mt-6 text-lg font-semibold">**Estancia Mínima Requerida:** Para asistir a la boda el viernes 15 de mayo, debes estar alojado esa noche (Check-in 15 de Mayo, Check-out 16 de Mayo).</p>
+        </section>
+
+        <!-- Programa de Actividades -->
+        <section>
+            <h2 class="text-3xl font-bold text-center mb-8">Nuestro Programa de Boda</h2>
+            <div class="relative max-w-3xl mx-auto">
+                <div class="absolute left-1/2 w-1 bg-warm-300 h-full -translate-x-1/2"></div>
+
+                <div class="relative mb-8">
+                    <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 bg-brand-dreams rounded-full border-4 border-white"></div>
+                    <div class="md:ml-auto md:w-5/12 md:pl-8 md:text-left text-center ml-0 pl-0 pt-12 md:pt-0">
+                        <div class="bg-white p-6 rounded-xl shadow-lg">
+                            <p class="text-xl font-bold text-brand-dreams">Jueves, 14 de Mayo, 2026</p>
+                            <p class="text-lg mt-1">¡Día de Llegada y Bienvenida!</p>
+                            <p class="mt-2">Check-in, tiempo de playa/piscina y cena de bienvenida (hora por confirmar).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative mb-8">
+                    <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 bg-brand-secrets rounded-full border-4 border-white"></div>
+                    <div class="md:mr-auto md:w-5/12 md:pr-8 md:text-right text-center mr-0 pr-0 pt-12 md:pt-0">
+                        <div class="bg-white p-6 rounded-xl shadow-lg">
+                            <p class="text-xl font-bold text-brand-secrets">Viernes, 15 de Mayo, 2026</p>
+                            <p class="text-lg mt-1">¡El Gran Día!</p>
+                            <p class="mt-2">
+                                5:00 PM: Ceremonia Simbólica<br>
+                                5:30 PM: Cóctel<br>
+                                6:30 PM - 9:30 PM: Recepción y Fiesta
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative mb-8">
+                    <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 bg-brand-dreams rounded-full border-4 border-white"></div>
+                    <div class="md:ml-auto md:w-5/12 md:pl-8 md:text-left text-center ml-0 pl-0 pt-12 md:pt-0">
+                        <div class="bg-white p-6 rounded-xl shadow-lg">
+                            <p class="text-xl font-bold text-brand-dreams">Sábado, 16 de Mayo, 2026</p>
+                            <p class="text-lg mt-1">Día de Relax y Celebración</p>
+                            <p class="mt-2">Día libre para disfrutar del resort y actividades grupales (por confirmar).</p>
+                        </div>
+                    </div>
+                </div>
+                 <div class="relative">
+                    <div class="absolute left-1/2 -translate-x-1/2 w-8 h-8 bg-warm-300 rounded-full border-4 border-white"></div>
+                    <div class="md:mr-auto md:w-5/12 md:pr-8 md:text-right text-center mr-0 pr-0 pt-12 md:pt-0">
+                        <div class="bg-white p-6 rounded-xl shadow-lg">
+                            <p class="text-xl font-bold text-warm-800">Domingo, 17 de Mayo, 2026</p>
+                            <p class="text-lg mt-1">Día de Salida</p>
+                            <p class="mt-2">Check-out y regreso a casa. ¡Gracias por venir!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Confirmación -->
+        <section class="bg-white p-6 md:p-8 rounded-xl shadow-lg">
+            <h2 class="text-3xl font-bold text-center mb-6">Paso 3: Confirma tu Habitación</h2>
+            <p class="text-center max-w-3xl mx-auto mb-8">
+                Por favor, antes del **Jueves, 20 de Noviembre**, haznos saber tu plan. Completa la siguiente información y presiona "Enviar Confirmación" para abrir un correo electrónico con tu selección.
+            </p>
+            <form id="confirmationForm" class="max-w-3xl mx-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="guestName" class="block text-sm font-medium text-warm-800 mb-1">Nombre(s) del Invitado:</label>
+                        <input type="text" id="guestName" class="w-full p-3 rounded-lg border border-warm-300" placeholder="Ej: Juan y Ana Pérez">
+                    </div>
+                    <div>
+                        <label for="guestEmail" class="block text-sm font-medium text-warm-800 mb-1">Tu Correo Electrónico:</label>
+                        <input type="email" id="guestEmail" class="w-full p-3 rounded-lg border border-warm-300" placeholder="tu@correo.com">
+                    </div>
+                    <div>
+                        <label for="guestHotel" class="block text-sm font-medium text-warm-800 mb-1">Hotel Elegido:</label>
+                        <input type="text" id="guestHotel" class="w-full p-3 rounded-lg border border-warm-300" placeholder="Ej: Dreams La Romana">
+                    </div>
+                     <div>
+                        <label for="guestRoom" class="block text-sm font-medium text-warm-800 mb-1">Habitación Elegida:</label>
+                        <input type="text" id="guestRoom" class="w-full p-3 rounded-lg border border-warm-300" placeholder="Ej: Deluxe garden view">
+                    </div>
+                    <div>
+                        <label for="guestCheckin" class="block text-sm font-medium text-warm-800 mb-1">Fecha de Check-in:</label>
+                        <input type="text" id="guestCheckin" class="w-full p-3 rounded-lg border border-warm-300" placeholder="Ej: 14 de Mayo">
+                    </div>
+                    <div>
+                        <label for="guestCheckout" class="block text-sm font-medium text-warm-800 mb-1">Fecha de Check-out:</label>
+                        <input type="text" id="guestCheckout" class="w-full p-3 rounded-lg border border-warm-300" placeholder="Ej: 17 de Mayo">
+                    </div>
+                </div>
+                 <div class="mt-4">
+                    <label class="block text-sm font-medium text-warm-800 mb-1">¿Cómo reservarás?</label>
+                    <div class="flex gap-4">
+                        <label class="flex items-center"><input type="radio" name="bookingType" value="Grupo" class="mr-2"> Usaré la Tarifa de Grupo</label>
+                        <label class="flex items-center"><input type="radio" name="bookingType" value="Individual" class="mr-2"> Reservaré Individualmente</label>
+                    </div>
+                </div>
+                <button type="submit" id="submitConfirmation" class="w-full bg-brand-secrets text-white font-bold text-lg p-4 rounded-lg mt-6 hover:bg-opacity-90 transition-all">
+                    Enviar Confirmación por Correo
+                </button>
+            </form>
+        </section>
+
+    </main>
+
+    <script>
+        const roomData = {
+            dreams: [
+                { id: 'K1DG', name: 'Deluxe garden view - 1 king', single: 362, double: 204, extra: 'N/A', child: 93 },
+                { id: 'D2DG', name: 'Deluxe garden view - 2 queens', single: 362, double: 204, extra: 148, child: 93 },
+                { id: 'K1DP', name: 'Deluxe partial ocean view - 1 king', single: 378, double: 212, extra: 'N/A', child: 93 },
+                { id: 'D2DP', name: 'Deluxe partial ocean view - 2 queens', single: 378, double: 212, extra: 148, child: 93 },
+                { id: 'K1TG', name: 'Premium garden view - 1 king', single: 386, double: 216, extra: 'N/A', child: 93 },
+                { id: 'D2TG', name: 'Premium garden view - 2 queens', single: 386, double: 216, extra: 148, child: 93 },
+                { id: 'K1GO', name: 'Preferred club garden view - 1 king', single: 435, double: 240, extra: 'N/A', child: 97 },
+                { id: 'D2GO', name: 'Preferred club garden view - 2 queens', single: 435, double: 240, extra: 197, child: 97 },
+                { id: 'K1TP', name: 'Preferred club partial ocean view - 1 king', single: 459, double: 252, extra: 'N/A', child: 97 },
+                { id: 'D2PP', name: 'Preferred club partial ocean view - 2 queens', single: 459, double: 252, extra: 197, child: 97 },
+                { id: 'K1TV', name: 'Preferred club ocean front - 1 king', single: 492, double: 269, extra: 'N/A', child: 97 },
+                { id: 'K1FR', name: 'Preferred club swim-out garden view - 1 king', single: 537, double: 291, extra: 'N/A', child: 'N/A' },
+                { id: 'D2FR', name: 'Preferred club swim-out garden view - 2 queens', single: 537, double: 291, extra: 238, child: 'N/A' },
+                { id: 'K1TU', name: 'Preferred club suite garden view - 1 king', single: 557, double: 301, extra: 'N/A', child: 'N/A' },
+                { id: 'K1T1', name: 'Preferred club suite ocean front - 1 king', single: 589, double: 317, extra: 'N/A', child: 'N/A' }
+            ],
+            secrets: [
+                { id: '1/K1DG', name: 'Deluxe garden view - 1 king', single: 368, double: 206, extra: 'N/A', child: 'N/A' },
+                { id: '1A/D2DG', name: 'Deluxe garden view - 2 queens', single: 368, double: 206, extra: 148, child: 'N/A' },
+                { id: '4/K1FG', name: 'Premium garden view - 1 king', single: 384, double: 215, extra: 'N/A', child: 'N/A' },
+                { id: '4A/D2FG', name: 'Premium garden view - 2 queens', single: 384, double: 215, extra: 148, child: 'N/A' },
+                { id: 'K1TG', name: 'Preferred club garden view - 1 king', single: 490, double: 268, extra: 'N/A', child: 'N/A' },
+                { id: '5/K1FS', name: 'Preferred club pool view - 1 king', single: 502, double: 274, extra: 'N/A', child: 'N/A' },
+                { id: '6/K1TP', name: 'Preferred club partial ocean view - 1 king', single: 537, double: 291, extra: 'N/A', child: 'N/A' },
+                { id: '6A/D2PP', name: 'Preferred club partial ocean view - 2 queens', single: 537, double: 291, extra: 197, child: 'N/A' },
+                { id: 'K1DV', name: 'Preferred club ocean view - 1 king', single: 553, double: 299, extra: 'N/A', child: 'N/A' },
+                { id: 'O2DV', name: 'Preferred club ocean view - 2 queens', single: 553, double: 299, extra: 197, child: 'N/A' },
+                { id: '8/K1FR', name: 'Preferred club swim out garden view - 1 king', single: 602, double: 324, extra: 'N/A', child: 'N/A' },
+                { id: '9/D2FR', name: 'Preferred club swim out garden view - 2 queens', single: 602, double: 324, extra: 197, child: 'N/A' },
+                { id: '10/K1FU', name: 'Preferred club suite garden view - 1 king', single: 651, double: 348, extra: 'N/A', child: 'N/A' }
+            ]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const hotelSelect = document.getElementById('hotelSelect');
+            const roomSelect = document.getElementById('roomSelect');
+            const nightsSelect = document.getElementById('nightsSelect');
+            const adultsSelect = document.getElementById('adultsSelect');
+            const childrenSelect = document.getElementById('childrenSelect');
+            const childrenContainer = document.getElementById('childrenContainer');
+            
+            const totalPriceEl = document.getElementById('totalPrice');
+            const pricePerNightEl = document.getElementById('pricePerNight');
+            const calculatorForm = document.getElementById('calculatorForm');
+            const confirmationForm = document.getElementById('confirmationForm');
+            const submitConfirmationBtn = document.getElementById('submitConfirmation');
+
+            function updateRoomOptions() {
+                const selectedHotel = hotelSelect.value;
+                roomSelect.innerHTML = ''; 
+                
+                roomData[selectedHotel].forEach(room => {
+                    const option = document.createElement('option');
+                    option.value = room.id;
+                    option.textContent = room.name;
+                    roomSelect.appendChild(option);
+                });
+
+                childrenContainer.style.display = selectedHotel === 'dreams' ? 'block' : 'none';
+            }
+
+            function calculateTotal() {
+                const hotel = hotelSelect.value;
+                const roomId = roomSelect.value;
+                const nights = parseInt(nightsSelect.value, 10);
+                const adults = parseInt(adultsSelect.value, 10);
+                const children = parseInt(childrenSelect.value, 10);
+
+                if (!roomId) {
+                    totalPriceEl.textContent = '$0';
+                    pricePerNightEl.textContent = '$0 por noche';
+                    return;
+                }
+
+                const room = roomData[hotel].find(r => r.id === roomId);
+                let pricePerNight = 0;
+
+                if (adults === 1) {
+                    pricePerNight = room.single;
+                } else if (adults === 2) {
+                    pricePerNight = room.double * 2;
+                }
+
+                if (hotel === 'dreams' && children > 0 && room.child !== 'N/A') {
+                    pricePerNight += room.child * children;
+                }
+                
+                const totalPrice = pricePerNight * nights;
+
+                totalPriceEl.textContent = `$${totalPrice.toLocaleString()}`;
+                pricePerNightEl.textContent = `$${pricePerNight.toLocaleString()} por noche`;
+            }
+
+            function handleConfirmationSubmit(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('guestName').value;
+                const email = document.getElementById('guestEmail').value;
+                const hotel = document.getElementById('guestHotel').value;
+                const room = document.getElementById('guestRoom').value;
+                const checkin = document.getElementById('guestCheckin').value;
+                const checkout = document.getElementById('guestCheckout').value;
+                const bookingType = document.querySelector('input[name="bookingType"]:checked');
+
+                const subject = `Confirmación de Boda - ${name}`;
+                let body = `¡Hola Francisco y Alexandru!\n\nAquí está mi confirmación para la boda:\n\n`;
+                body += `Nombre: ${name}\n`;
+                body += `Correo: ${email}\n\n`;
+                body += `Hotel: ${hotel}\n`;
+                body += `Habitación: ${room}\n`;
+                body += `Check-in: ${checkin}\n`;
+                body += `Check-out: ${checkout}\n\n`;
+                body += `Tipo de Reserva: ${bookingType ? bookingType.value : 'No especificado'}\n\n`;
+                body += `¡Nos vemos pronto!\n`;
+                
+                const mailtoLink = `mailto:franciscosantos19@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                
+                window.location.href = mailtoLink;
+            }
+
+            calculatorForm.addEventListener('input', calculateTotal);
+            confirmationForm.addEventListener('submit', handleConfirmationSubmit);
+
+            updateRoomOptions();
+            calculateTotal();
+        });
+    </script>
+</body>
+</html>
